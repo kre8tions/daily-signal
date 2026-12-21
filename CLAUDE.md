@@ -1,9 +1,9 @@
 # The Daily Signal — Claude Context
 
 <!-- STATUS:START -->
-Last updated: 2026-08-31
-Status: Live, 4 editions/day, 6 days/week (Sat dark); S1 Insight hook-name + lens-domain cross-edition dedup added
-Next: share button on articles; Anime/Film/Comics filter (reject items with no named work)
+Last updated: 2026-12-20
+Status: Live, 4 editions/day, 6 days/week (Sat dark); hybrid scoring backend added (lib/scoring.ts) — scoring passes can run on local Ollama via env, Anthropic path now prompt-caches the static rubrics
+Next: share button on articles; Anime/Film/Comics filter (reject items with no named work); A/B local-vs-Haiku scoring quality via audit-reports before trusting hybrid mode in prod
 Blockers: none
 <!-- STATUS:END -->
 
@@ -21,6 +21,13 @@ Next.js 15 App Router (server components, no client except EditionCountdown/Emai
 - `UNSPLASH_ACCESS_KEY`
 - `BLOB_READ_WRITE_TOKEN` — auto-injected by Vercel
 - `CRON_SECRET` — protects all API endpoints
+
+## Hybrid scoring backend (lib/scoring.ts)
+Scoring passes (`analyzeSource`, `selectMode`) route through `scoringComplete()`:
+- **Default (env unset):** Anthropic Haiku with prompt caching on the static rubric system prompts (`ANALYZE_SOURCE_SYSTEM`, `SELECT_MODE_SYSTEM`). Caching needs a ~1024-token minimum cacheable prefix — keep those constants byte-stable; editing them busts the cache.
+- **Local mode:** set `SCORING_LLM_BASE_URL` (Ollama server ROOT, e.g. `http://127.0.0.1:11434` — NOT the `/v1` path) + `SCORING_LLM_MODEL` (e.g. `qwen3.8:27b`). Uses Ollama's native `/api/chat` with `think:false` and `format:"json"`. The OpenAI-compat `/v1` endpoint silently drops `think:false`, so hybrid thinking models exhaust the token budget and return empty content through it — do not switch back.
+- Prose generation (Pass 1/2, single-pass, insight, synthesis, FC) ALWAYS stays on Anthropic. Only the scoring/gating layer is local-eligible.
+- Do NOT set the SCORING_LLM_* vars in the Vercel dashboard — Vercel functions can't reach the workstation. Hybrid mode is for local generation runs only.
 
 ## Editions
 **4/day**, from `slotFromHour` boundaries [6, 11, 16, 21] local:
