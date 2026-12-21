@@ -2,6 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { buildPageData, labelFromKey } from "@/lib/stories";
 
 export async function POST(req: NextRequest) {
+  // Same secret gate as /api/warm and /api/clear-warm. Building an edition spends Anthropic
+  // tokens, so an open POST here is a spend-abuse vector; before 2026-12-21 this was the
+  // only build route with no gate at all (confirmed open in production).
+  const secret = new URL(req.url).searchParams.get("secret");
+  if (secret !== process.env.CRON_SECRET) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { key } = await req.json().catch(() => ({}));
   if (!key || typeof key !== "string") {
     return NextResponse.json({ error: "Missing key" }, { status: 400 });

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { waitUntil } from "@vercel/functions";
 import { revalidateTag } from "next/cache";
-import { buildPageData, getEdition } from "@/lib/stories";
+import { buildPageData, getEdition, isDarkDay } from "@/lib/stories";
 import { list, del } from "@vercel/blob";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +37,12 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { key: editionKey, label: editionLabel } = getEdition();
+  // Same dark-day rule as pre-warm: this route rebuilds the CURRENT edition, so on a
+  // Saturday it would delete-and-rebuild exactly the edition the six-days-a-week rule
+  // says should not exist.
+  if (isDarkDay(editionKey)) {
+    return NextResponse.json({ skipped: "dark day", editionKey, at: new Date().toISOString() }, { status: 200 });
+  }
   waitUntil(clearAndWarm(editionKey, editionLabel));
   return NextResponse.json({ accepted: true, editionKey, at: new Date().toISOString() }, { status: 202 });
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
-import { buildPageData, getEdition, clearEditionCache } from "@/lib/stories";
+import { buildPageData, getEdition, clearEditionCache, isDarkDay } from "@/lib/stories";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -18,6 +18,14 @@ export async function GET(req: Request) {
   };
   const { key: currentKey, label: currentLabel } = getEdition();
   const editionKey = editionParam ?? currentKey;
+  // Dark days stay dark. The pre-warm cron skips Saturday, but this route is also reachable
+  // by anything holding CRON_SECRET, and without this guard a Saturday call builds a
+  // Saturday edition — the six-days-a-week rule leaking out the side door (the archive has
+  // one every Saturday since launch). An explicit ?edition= override is manual intent and
+  // stays allowed.
+  if (!editionParam && isDarkDay(editionKey)) {
+    return NextResponse.json({ skipped: "dark day", editionKey }, { status: 200 });
+  }
   const editionLabel = editionParam
     ? (EDITION_LABELS[editionParam.split("_")[1] ?? ""] ?? editionParam)
     : currentLabel;

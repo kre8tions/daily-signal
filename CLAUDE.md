@@ -1,9 +1,9 @@
 # The Daily Signal — Claude Context
 
 <!-- STATUS:START -->
-Last updated: 2026-12-20
-Status: Live, 4 editions/day, 6 days/week (Sat dark); hybrid scoring backend added (lib/scoring.ts) — scoring passes can run on local Ollama via env, Anthropic path now prompt-caches the static rubrics
-Next: share button on articles; Anime/Film/Comics filter (reject items with no named work); A/B local-vs-Haiku scoring quality via audit-reports before trusting hybrid mode in prod
+Last updated: 2026-12-21
+Status: Live, 4 editions/day, 6 days/week (Sat dark); hybrid scoring backend (lib/scoring.ts) — scoring can run on local Ollama via env, Anthropic path prompt-caches the static rubrics. Quality audit 2026-12-21 (audit-reports/quality-2026-12-21.md): prod is current; card shortfall is real (4–7/8 every edition — feed attrition: Positive News 403, Stronger by Science frozen since 06-11); Saturday editions traced to an EXTERNAL caller of the build APIs 4x/day (not Vercel cron — it likely also double-builds weekdays, ~2x build spend). warm/clear-warm now enforce dark-day; trigger-edition is secret-gated (fixes unpushed).
+Next: find the external scheduler hitting /api/warm or /api/trigger-edition (cron-job.org / other machines / Vercel observability); replace the 2 dead feeds; A/B local-vs-Haiku scoring incl. uplift by 12-28; Vercel Analytics + ConvertKit baseline by 12-28; pricing decision 2027-01-15
 Blockers: none
 <!-- STATUS:END -->
 
