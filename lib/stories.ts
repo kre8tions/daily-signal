@@ -2433,7 +2433,7 @@ function breakLongSentences(text: string): string {
 // ── Pass 0: source analysis ───────────────────────────────────────────────────
 type SourceGenre = "news_report" | "science_discovery" | "cultural_criticism" | "profile" | "policy_politics" | "entertainment" | "opinion" | "explainer";
 
-interface SourceAnalysis {
+export interface SourceAnalysis {
   genre: SourceGenre;
   source_position: string; // what the source claims/argues, or "neutral"
   tension: string;         // what's unresolved or contested
@@ -2449,7 +2449,7 @@ interface SourceAnalysis {
 // so the Anthropic path prompt-caches it (cache_control in lib/scoring.ts) and
 // the hybrid path can serve it from a local model. Keep byte-stable; editing it
 // busts the cache and pays full input price until the next call re-warms it.
-const ANALYZE_SOURCE_SYSTEM = `Read this article and return a brief editorial analysis. Be specific — one tight sentence each.
+export const ANALYZE_SOURCE_SYSTEM = `Read this article and return a brief editorial analysis. Be specific — one tight sentence each.
 
 FITNESS SCORING (1–5) — how strong is this source for an insight-driven editorial pipeline.
 SCORE THE SUBJECT'S POTENTIAL, NOT THE EXCERPT'S COMPLETENESS. You are usually shown a one- or
@@ -2474,7 +2474,7 @@ UPLIFT SCORING (1–5) — does this story have direct relevance to a general re
 Return JSON only:
 {"genre":"news_report|science_discovery|cultural_criticism|profile|policy_politics|entertainment|opinion|explainer","source_position":"what claim or stance the source takes, or neutral if wire copy","tension":"what is unresolved contested or glossed over","missed":"the angle or implication the source did not pursue","fitness":1-5,"fitness_reason":"one sentence — why this score, what makes it strong or weak as source material","uplift_score":1-5,"uplift_reason":"one sentence — why this score, how directly does this land in the reader's own life","subject":{"name":"exact title or person name if the article is primarily about a specific named film/TV show/book/album/video game/person — omit this field entirely if the article is not about a specific named work or person","type":"film|tv_show|book|album|game|person|other","year":"release or birth year if known, otherwise omit"}}`;
 
-async function analyzeSource(story: Story): Promise<SourceAnalysis | null> {
+export async function analyzeSource(story: Story): Promise<SourceAnalysis | null> {
   const content = story.content
     ? `EXCERPT: ${story.content.slice(0, 500)}`
     : [story.summary, story.bullets?.join(". ")].filter(Boolean).join("\n");
@@ -2506,7 +2506,7 @@ function genreInstruction(a: SourceAnalysis): string {
 }
 
 // ── Pass 0.5: mode selection + pre-flight claim ───────────────────────────────
-interface ModeSelection {
+export interface ModeSelection {
   mode: string;
   reasoning: string; // why this mode for this specific story
   claim: string;     // one specific falsifiable sentence the writer commits to before writing
@@ -2515,7 +2515,7 @@ interface ModeSelection {
 // ── Pass 0.5 rubric: STATIC parts (subject check, mode list, JSON schema) in the
 // system prompt for caching; the writer name and per-story data go in the user
 // message. Keep byte-stable for the same cache reasons as ANALYZE_SOURCE_SYSTEM.
-const SELECT_MODE_SYSTEM = `You have read an article and its editorial analysis. Using your knowledge of this subject — the players, the history, the debates in this field — choose the single mode of engagement that would produce the most insightful, conversation-sparking response. Do not pick mechanically. Pick based on what you actually know about this topic and what would make a reader think differently.
+export const SELECT_MODE_SYSTEM = `You have read an article and its editorial analysis. Using your knowledge of this subject — the players, the history, the debates in this field — choose the single mode of engagement that would produce the most insightful, conversation-sparking response. Do not pick mechanically. Pick based on what you actually know about this topic and what would make a reader think differently.
 
 BEFORE CHOOSING, CHECK THE SUBJECT. If this story involves a real person's death, illness, addiction, bereavement, abuse, or a disaster with human casualties, then The Rebuttal, The Unstated Assumption, The Paradox and The Beneficiary Question are UNAVAILABLE. Those modes work by attacking the prevailing reading, and aimed at someone's suffering they produce a piece arguing against sympathy — which is how this pipeline once published an argument that a recently deceased actor's family, rather than her industry, was to blame. Use The Zoom Out, The Historical Echo, The Zoom In or The Extension instead, and write about the subject rather than against the people in it. If none of the permitted modes yields something worth reading, say so in "reasoning" and pick The Zoom Out.
 
@@ -2536,7 +2536,7 @@ MODES:
 Return JSON only:
 {"mode":"exact mode name","reasoning":"one sentence — specifically why this mode, what you know about this topic that makes it the right call","claim":"one specific falsifiable sentence naming a concrete mechanism, case, or finding. FORBIDDEN: abstract category nouns ('tools', 'context', 'systems', 'access', 'power'); claims that apply to any industry or any decade. TEST: could a skeptic name a counterexample? If not, rewrite. GOOD: 'Shure's $99 headphone democratized gear but trained bedroom producers to trust a monitoring chain that car stereos expose as wrong' — NOT 'professional tools require professional context'."}`;
 
-async function selectMode(
+export async function selectMode(
   story: Story,
   analysis: SourceAnalysis,
   writerName: string
