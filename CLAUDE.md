@@ -14,7 +14,7 @@ GitHub: github.com/kre8tions/daily-signal (main branch)
 Local: C:\dev\daily-signal
 
 ## Stack
-Next.js 15 App Router (server components, no client except EditionCountdown/EmailCapture), Claude Haiku 4.5 (`claude-haiku-4-5-20251001`), Unsplash API, Vercel Blob, rss-parser, Vercel Pro.
+Next.js 15 App Router (server components, no client except EditionCountdown/EmailCapture), Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) for scoring+articles; **Sonnet 4.6 (`claude-sonnet-4-6`) for the S1 Insight lead piece** (stories.ts:1532, 1 call/edition); Unsplash API, Vercel Blob, rss-parser, Vercel Pro.
 
 ## Env Vars (set in Vercel dashboard)
 - `ANTHROPIC_API_KEY`
