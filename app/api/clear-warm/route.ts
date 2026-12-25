@@ -34,6 +34,10 @@ async function clearAndWarm(editionKey: string, editionLabel: string) {
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   if (params.get("secret") !== process.env.CRON_SECRET) {
+    // Fingerprint the caller: a silent 401 is unobservable in Vercel runtime logs
+    // (they only show what functions print). UA names the tool, x-forwarded-for
+    // its origin. Scheduler hunt: audit-reports/quality-2026-12-21.md.
+    console.warn(`[gate-401] /api/clear-warm ua=${req.headers.get("user-agent") ?? "-"} ip=${req.headers.get("x-forwarded-for") ?? "-"}`);
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { key: editionKey, label: editionLabel } = getEdition();
